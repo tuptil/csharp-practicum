@@ -4,10 +4,11 @@ public static class BisectDemo
 {
     public static int Run(int x)
     {
-        return x * 2;
+        return x * 2 + 1;
     }
 }
 // commit 2
 // commit 3
 // commit 4
 // commit 5
+
