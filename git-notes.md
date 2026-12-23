@@ -8,7 +8,6 @@ git init, git branch -M main, git checkout -b feature/git-basics, git merge feat
 
 ## Task 35 — Branches & PR
 ### PR link
-https://github.com/tuptil/i-have-no-idea-what-im-doing/pull/1
 ### Rebase result
 432f040 feat: part 1
 9e97619 feat: implement task 35 (#1)
