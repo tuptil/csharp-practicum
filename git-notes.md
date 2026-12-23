@@ -1,5 +1,20 @@
 ﻿# Git notes
 
+## Task 15 — Basic git
+### Commands
+git init, git branch -M main, git checkout -b feature/git-basics, git merge feature/git-basics
+### What I learned
+Конфликт в README.md разрешается вручную, затем коммитится.
+
+## Task 35 — Branches & PR
+### PR link
+https://github.com/tuptil/i-have-no-idea-what-im-doing/pull/1
+### Rebase result
+432f040 feat: part 1
+9e97619 feat: implement task 35 (#1)
+84df3a0 chore: add gitignore and editorconfig
+# Git notes
+
 ## Task 46 — git stash
 ### git stash list
 (stash list пуст, изменения применены через stash pop)
@@ -92,3 +107,4 @@ At line:21 char:16
     + FullyQualifiedErrorId : NativeCommandError
  
 Switched to branch 'feature/bisect-demo'
+
