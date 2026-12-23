@@ -1,0 +1,9 @@
+﻿namespace CSharpPracticum;
+
+public static class BisectDemo
+{
+    public static int Run(int x)
+    {
+        return x * 2;
+    }
+}
