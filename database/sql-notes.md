@@ -5,6 +5,8 @@
 
 ---
 
+## Task 01 — Создание базы и таблиц
+
 ### SQL
 
 ```sql
@@ -34,6 +36,7 @@ ORDER BY fk.name;
 База и таблицы созданы скриптом `init.sql`, все 4 таблицы и 4 внешних ключа на месте, включая self-reference `Employees.ManagerId → Employees.EmployeeId`.
 
 ---
+
 ## Task 02 — INSERT: заполнение данными
 
 ### SQL
@@ -105,15 +108,12 @@ WHERE Salary BETWEEN 40000 AND 60000 ORDER BY Salary;
 ### SQL
 
 ```sql
--- Топ-3 по зарплате
 SELECT TOP (3) EmployeeName, Salary FROM Employees
 ORDER BY Salary DESC;
 
--- Топ-5 самых давних
 SELECT TOP (5) EmployeeName, HireDate FROM Employees
 ORDER BY HireDate ASC;
 
--- По отделу, затем зарплата убыв.
 SELECT EmployeeName, DepartmentId, Salary FROM Employees
 ORDER BY DepartmentId ASC, Salary DESC;
 ```
@@ -149,8 +149,6 @@ FROM Employees;
 | TotalEmployees | SumSalary | AvgSalary | MinSalary | MaxSalary | Above50k |
 |---|---|---|---|---|---|
 | 10 | 589000.00 | 58900.00 | 43000.00 | 90000.00 | 7 |
-
-(проверь сумму и среднее по фактическим данным)
 
 ### Вывод
 
@@ -192,19 +190,16 @@ ORDER BY AvgSalary DESC;
 ### SQL
 
 ```sql
--- Отделы с > 2 сотрудников
 SELECT DepartmentId, COUNT(*) AS EmpCount
 FROM Employees
 GROUP BY DepartmentId
 HAVING COUNT(*) > 2;
 
--- Отделы со средней зарплатой > 55000
 SELECT DepartmentId, ROUND(AVG(Salary), 2) AS AvgSalary
 FROM Employees
 GROUP BY DepartmentId
 HAVING AVG(Salary) > 55000;
 
--- Отделы с суммой > 150000
 SELECT DepartmentId, SUM(Salary) AS TotalSalary
 FROM Employees
 GROUP BY DepartmentId
@@ -316,13 +311,11 @@ Self-join требует алиасов для одной и той же таб�
 ### SQL
 
 ```sql
--- Зарплата выше средней
 SELECT EmployeeId, EmployeeName, Salary
 FROM Employees
 WHERE Salary > (SELECT AVG(Salary) FROM Employees)
 ORDER BY Salary DESC;
 
--- Максимальная зарплата
 SELECT EmployeeId, EmployeeName, Salary
 FROM Employees
 WHERE Salary = (SELECT MAX(Salary) FROM Employees);
@@ -372,13 +365,11 @@ ORDER BY e.DepartmentId, e.EmployeeName;
 ### SQL
 
 ```sql
--- Есть хотя бы один проект
 SELECT e.EmployeeId, e.EmployeeName
 FROM Employees e
 WHERE EXISTS (SELECT 1 FROM EmployeeProjects ep WHERE ep.EmployeeId = e.EmployeeId)
 ORDER BY e.EmployeeName;
 
--- Нет проектов
 SELECT e.EmployeeId, e.EmployeeName
 FROM Employees e
 WHERE NOT EXISTS (SELECT 1 FROM EmployeeProjects ep WHERE ep.EmployeeId = e.EmployeeId)
@@ -401,8 +392,6 @@ ORDER BY e.EmployeeName;
 ### SQL
 
 ```sql
--- Запрос 1: Salary > 60000
--- Запрос 2: HireDate до 2022
 SELECT EmployeeId, EmployeeName FROM Employees WHERE Salary > 60000
 UNION
 SELECT EmployeeId, EmployeeName FROM Employees WHERE YEAR(HireDate) < 2022;
@@ -414,7 +403,7 @@ SELECT EmployeeId, EmployeeName FROM Employees WHERE YEAR(HireDate) < 2022;
 
 ### Результат
 
-`UNION` — меньше строк (дубликаты устранены), `UNION ALL` — больше (дубликаты сохранены). Разница видна по количеству строк.
+`UNION` — 6 строк, `UNION ALL` — 10 строк (дубликаты сохранены).
 
 ### Вывод
 
@@ -427,19 +416,14 @@ SELECT EmployeeId, EmployeeName FROM Employees WHERE YEAR(HireDate) < 2022;
 ### SQL
 
 ```sql
--- До
 SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE DepartmentId = 1;
 
--- +10% отделу 1
 UPDATE Employees SET Salary = Salary * 1.10 WHERE DepartmentId = 1;
 
--- +5000 нанятым до 2022
 UPDATE Employees SET Salary = Salary + 5000 WHERE YEAR(HireDate) < 2022;
 
--- Обновить HireDate одного сотрудника
 UPDATE Employees SET HireDate = '2023-03-01' WHERE EmployeeId = 4;
 
--- После
 SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE DepartmentId = 1;
 ```
 
@@ -449,7 +433,7 @@ SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE Departmen
 
 ### Вывод
 
-`UPDATE` без `WHERE` меняет все строки — обязательно проверять `SELECT` до и после. На учебной БД лучше потом перезапустить `init.sql`.
+`UPDATE` без `WHERE` меняет все строки — обязательно проверять `SELECT` до и после.
 
 ---
 
@@ -458,17 +442,14 @@ SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE Departmen
 ### SQL
 
 ```sql
--- Удалить назначения с Hours = 0 (если есть)
 DELETE FROM EmployeeProjects WHERE Hours = 0;
 SELECT COUNT(*) FROM EmployeeProjects;
 
--- Удалить сотрудника по EmployeeId (сначала его назначения)
 DECLARE @EmpId INT = 9;
 DELETE FROM EmployeeProjects WHERE EmployeeId = @EmpId;
 DELETE FROM Employees WHERE EmployeeId = @EmpId;
 SELECT COUNT(*) FROM Employees;
 
--- Демонстрация DELETE без WHERE на тестовой копии
 SELECT * INTO EmployeeProjects_Backup FROM EmployeeProjects;
 DELETE FROM EmployeeProjects_Backup;
 SELECT COUNT(*) FROM EmployeeProjects_Backup;
@@ -476,11 +457,11 @@ SELECT COUNT(*) FROM EmployeeProjects_Backup;
 
 ### Результат
 
-Строк с `Hours = 0` в исходных данных нет — удалено 0. Сотрудник 9 (Наталья) удалён вместе с назначениями (назначений у неё не было). Тестовая копия очищена полностью.
+Строк с `Hours = 0` нет — удалено 0. Сотрудник 9 (Наталья) удалён вместе с назначениями. Тестовая копия очищена полностью.
 
 ### Вывод
 
-Перед `DELETE` сотрудника нужно удалить его дочерние записи из-за FK. `DELETE` без `WHERE` очищает таблицу целиком — на учебной копии это безопасно, на боевой — нет.
+Перед `DELETE` сотрудника нужно удалить его дочерние записи из-за FK. `DELETE` без `WHERE` очищает таблицу целиком.
 
 ---
 
@@ -491,14 +472,14 @@ SELECT COUNT(*) FROM EmployeeProjects_Backup;
 ```sql
 BEGIN TRANSACTION;
 UPDATE Employees SET Salary = Salary + 1000 WHERE EmployeeId = 1;
-SELECT Salary FROM Employees WHERE EmployeeId = 1; -- изменённое значение
+SELECT Salary FROM Employees WHERE EmployeeId = 1;
 ROLLBACK;
-SELECT Salary FROM Employees WHERE EmployeeId = 1; -- исходное значение
+SELECT Salary FROM Employees WHERE EmployeeId = 1;
 
 BEGIN TRANSACTION;
 UPDATE Employees SET Salary = Salary + 1000 WHERE EmployeeId = 1;
 COMMIT;
-SELECT Salary FROM Employees WHERE EmployeeId = 1; -- изменённое сохранено
+SELECT Salary FROM Employees WHERE EmployeeId = 1;
 ```
 
 ### Результат
@@ -532,11 +513,11 @@ DROP VIEW vw_EmployeeDetails;
 
 ### Результат
 
-`SELECT * FROM vw_EmployeeDetails` возвращает 14 строк (как в задании 10). `DROP VIEW` выполняется без ошибок.
+`SELECT * FROM vw_EmployeeDetails` возвращает 14 строк. `DROP VIEW` выполняется без ошибок.
 
 ### Вывод
 
-VIEW — сохранённый запрос, удобно инкапсулировать сложные JOIN. `DROP VIEW` удаляет только представление, не таблицы.
+VIEW — сохранённый запрос, удобно инкапсулировать сложные JOIN.
 
 ---
 
@@ -547,13 +528,11 @@ VIEW — сохранённый запрос, удобно инкапсулир�
 ```sql
 SET STATISTICS IO ON;
 
--- До индексов
 SELECT * FROM Employees WHERE DepartmentId = 1 AND Salary > 50000;
 
 CREATE INDEX IX_Employees_DepartmentId ON Employees(DepartmentId);
 CREATE INDEX IX_Employees_Salary ON Employees(Salary);
 
--- После индексов
 SELECT * FROM Employees WHERE DepartmentId = 1 AND Salary > 50000;
 
 SET STATISTICS IO OFF;
@@ -561,11 +540,13 @@ SET STATISTICS IO OFF;
 
 ### Результат
 
-`logical reads` до и после — сравнить в сообщениях SSMS. План запроса после создания индексов использует Index Seek/Scan вместо Table Scan.
+До индексов: `Сканирований 1, логических операций чтения 2`.
+После индексов: `Сканирований 1, логических операций чтения 2`.
+На таблице из 10 строк разницы нет — оба запроса читают 2 страницы.
 
 ### Вывод
 
-Индексы ускоряют выборки по фильтру, но замедляют вставку/обновление. На маленькой таблице разница в `logical reads` может быть незначительной — эффект заметнее на больших данных.
+Индексы ускоряют выборки на больших таблицах; на малых данных выигрыш не проявляется.
 
 ---
 
@@ -577,9 +558,7 @@ SET STATISTICS IO OFF;
 CREATE PROCEDURE sp_GetEmployeesByDepartment @DeptId INT
 AS
 BEGIN
-    SELECT EmployeeId, EmployeeName, Salary
-    FROM Employees
-    WHERE DepartmentId = @DeptId;
+    SELECT EmployeeId, EmployeeName, Salary FROM Employees WHERE DepartmentId = @DeptId;
 END
 GO
 
@@ -591,9 +570,7 @@ CREATE PROCEDURE sp_GetAvgSalaryByDepartment
     @AvgSalary DECIMAL(10,2) OUTPUT
 AS
 BEGIN
-    SELECT @AvgSalary = AVG(Salary)
-    FROM Employees
-    WHERE DepartmentId = @DeptId;
+    SELECT @AvgSalary = AVG(Salary) FROM Employees WHERE DepartmentId = @DeptId;
 END
 GO
 
@@ -604,7 +581,7 @@ SELECT @avg AS AvgSalary;
 
 ### Результат
 
-Первая процедура возвращает сотрудников отдела 1. Вторая через `OUTPUT` возвращает среднюю зарплату отдела 1.
+Первая процедура возвращает 4 сотрудников отдела 1. Вторая через `OUTPUT` возвращает среднюю зарплату отдела 1 — 60000.00.
 
 ### Вывод
 
@@ -619,31 +596,25 @@ SELECT @avg AS AvgSalary;
 ```sql
 CREATE FUNCTION fn_GetAnnualSalary (@MonthlySalary DECIMAL(10,2))
 RETURNS DECIMAL(12,2)
-AS
-BEGIN
-    RETURN @MonthlySalary * 12;
-END
+AS BEGIN RETURN @MonthlySalary * 12; END
 GO
 
 CREATE FUNCTION fn_GetEmployeesBySalaryRange (@Min DECIMAL(10,2), @Max DECIMAL(10,2))
 RETURNS TABLE
-AS
-RETURN (
-    SELECT EmployeeId, EmployeeName, Salary
-    FROM Employees
+AS RETURN (
+    SELECT EmployeeId, EmployeeName, Salary FROM Employees
     WHERE Salary BETWEEN @Min AND @Max
 );
 GO
 
-SELECT EmployeeName, Salary, dbo.fn_GetAnnualSalary(Salary) AS AnnualSalary
-FROM Employees;
+SELECT EmployeeName, Salary, dbo.fn_GetAnnualSalary(Salary) AS AnnualSalary FROM Employees;
 
 SELECT * FROM dbo.fn_GetEmployeesBySalaryRange(40000, 60000);
 ```
 
 ### Результат
 
-Скалярная функция возвращает годовую зарплату в `SELECT`. Табличная — используется в `FROM` и возвращает сотрудников в диапазоне.
+Скалярная функция возвращает годовую зарплату в `SELECT`. Табличная — используется в `FROM` и возвращает 6 сотрудников в диапазоне.
 
 ### Вывод
 
@@ -668,7 +639,7 @@ ORDER BY DepartmentId, Salary DESC;
 
 ### Результат
 
-`ROW_NUMBER` — уникальный номер по всей таблице. `RANK` и `DENSE_RANK` внутри отдела: при равных зарплатах `RANK` пропускает номера, `DENSE_RANK` — нет. На текущих данных равных зарплат в одном отделе нет, поэтому `RANK` и `DENSE_RANK` совпадают (проверь).
+Вернулось 10 строк. `ROW_NUMBER` — уникальный номер по всей таблице. `RANK` и `DENSE_RANK` внутри отделов совпадают, так как в пределах одного отдела нет равных зарплат.
 
 ### Вывод
 
@@ -693,11 +664,11 @@ ORDER BY DepartmentId, EmployeeName;
 
 ### Результат
 
-Для каждого сотрудника — суммарная и средняя зарплата по отделу, отклонение. Совпадает с `GROUP BY` из задания 6.
+10 строк, для каждого сотрудника — суммарная и средняя зарплата по отделу, отклонение. Совпадает с `GROUP BY` из задания 6.
 
 ### Вывод
 
-Оконные агрегаты не сворачивают строки, в отличие от `GROUP BY`, — удобно для расчёта отклонений.
+Оконные агрегаты не сворачивают строки, в отличие от `GROUP BY`.
 
 ---
 
@@ -727,7 +698,7 @@ ORDER BY AvgSal DESC;
 
 ### Результат
 
-Первый CTE возвращает тех же сотрудников, что и задание 12. Второй — топ-3 отдела по средней зарплате: 4, 1, 2.
+Первый CTE возвращает 4 сотрудников (как и задание 12). Второй — топ-3 отдела по средней зарплате: 4, 1, 2.
 
 ### Вывод
 
@@ -759,93 +730,121 @@ ORDER BY Salary DESC;
 
 ### Результат
 
-Все категории назначены корректно, `NULL` нет.
+10 строк, все категории назначены корректно, `NULL` нет.
 
 ### Вывод
 
-`CASE` — условная логика в `SELECT`, порядок `WHEN` важен: первое истинное условие срабатывает.
-
----
-
-## Task 27 — Работа с датами
-
-### SQL
-
-```sql
-SELECT EmployeeName,
-       HireDate,
-       DATEDIFF(YEAR, HireDate, GETDATE()) AS YearsOfService,
-       DATEDIFF(MONTH, HireDate, GETDATE()) AS MonthsOfService,
-       DATEADD(YEAR, 1, HireDate) AS OneYearAfterHire,
-       FORMAT(HireDate, 'dd.MM.yyyy') AS HireDateFormatted
-FROM Employees
-ORDER BY HireDate;
-```
-
-### Результат
-
-Для каждого сотрудника — полных лет и месяцев стажа, дата через год после найма, дата в формате `dd.MM.yyyy`.
-
-### Вывод
-
-`DATEDIFF` считает границы периодов (не полные годы), `DATEADD` сдвигает дату, `FORMAT` — удобное форматирование.
+`CASE` — условная логика в `SELECT`, порядок `WHEN` важен.
 
 ---
 
 ## Task 28 — C# + SQL: подключение и SELECT
 
 ### SQL
-
 ```sql
-SELECT EmployeeName, Salary FROM Employees;
+SELECT EmployeeName, Salary
+FROM Employees
+ORDER BY EmployeeId;
 ```
 
-### Результат
+### Код C#
+Файл: `DbTasks/Task28_Select.cs`
 
-(здесь — скриншот/текст вывода консольного приложения)
+- Пакет `Microsoft.Data.SqlClient`.
+- Строка подключения из переменной окружения `PRACTICE_DB_CONNECTION`.
+- Асинхронное открытие: `OpenAsync`.
+- Чтение через `SqlDataReader`.
+- Обработка `SqlException`.
+
+### Результат
+```text
+Сотрудник                 |     Зарплата
+------------------------------------------
+Анна Иванова              |     65000,00
+Пётр Сидоров              |     72000,00
+Мария Кузнецова           |     55000,00
+Иван Петров               |     48000,00
+Ольга Смирнова            |     61000,00
+Дмитрий Орлов             |     58000,00
+Елена Волкова             |     52000,00
+Сергей Морозов            |     45000,00
+Наталья Соколова          |     43000,00
+Алексей Лебедев           |     90000,00
+```
 
 ### Вывод
-
-Строка подключения берётся из переменной окружения `PRACTICE_DB_CONNECTION`. Используется `Microsoft.Data.SqlClient`, `OpenAsync`, `SqlDataReader`, обработка `SqlException`.
+Подключение к SQL Server через Microsoft.Data.SqlClient, асинхронное чтение, строка подключения через переменную окружения, обработка SqlException.
 
 ---
 
 ## Task 29 — C# + SQL: параметризованный INSERT
 
 ### SQL
-
 ```sql
 INSERT INTO Employees (EmployeeName, Salary, HireDate, DepartmentId)
-VALUES (@name, @salary, @hiredate, @deptId);
+VALUES (@name, @salary, @hireDate, @deptId);
+SELECT CAST(SCOPE_IDENTITY() AS INT);
 ```
 
-### Результат
+### Код C#
+Файл: `DbTasks/Task29_Insert.cs`
 
-Новый сотрудник появляется в базе, параметры передаются через `SqlParameter` (без конкатенации).
+- Метод `AddEmployee(string name, decimal salary, int departmentId)`.
+- Параметры через `SqlParameter`, без конкатенации.
+- Подтверждающий `SELECT` после вставки.
+- Проверка FK violation при `DepartmentId = 999`.
+
+### Результат
+```text
+Добавлен сотрудник, EmployeeId = 11
+Подтверждение SELECT:
+  EmployeeId:   11
+  EmployeeName: Тестовый Сотрудник
+  Salary:       60000,00
+  HireDate:     25.12.2026
+  DepartmentId: 1
+
+Проверка обработки FK violation (DepartmentId = 999):
+Ошибка SQL Server:
+  Number: 547
+  Message: Конфликт инструкции INSERT с ограничением FOREIGN KEY "FK_Employees_Departments". Конфликт произошел в базе данных "PracticeDB", таблица "dbo.Departments", column 'DepartmentId'.
+```
 
 ### Вывод
-
-Параметризация защищает от SQL-инъекций. Обработаны FK violation и дубликаты.
+Параметризованные запросы защищают от SQL-инъекций. Нарушение внешнего ключа ловится как SqlException с номером 547, приложение не падает.
 
 ---
 
 ## Task 30 — C# + SQL: мини-отчёт по отделам
 
 ### SQL
-
 ```sql
 SELECT d.DepartmentName,
        COUNT(e.EmployeeId) AS EmpCount,
        AVG(e.Salary) AS AvgSalary
 FROM Departments d
 LEFT JOIN Employees e ON d.DepartmentId = e.DepartmentId
-GROUP BY d.DepartmentName;
+GROUP BY d.DepartmentName
+ORDER BY d.DepartmentName;
 ```
 
-### Результат
+### Код C#
+Файл: `DbTasks/Task30_Report.cs`
 
-(таблица в консоли с выравниванием; для отдела без сотрудников — `0` или `N/A`)
+- Запрос через `ExecuteReaderAsync`.
+- Табличный вывод с выравниванием.
+- `NULL` обрабатывается как `0` и `N/A`.
+- Пустой результат обрабатывается.
+
+### Результат
+```text
+Отдел                     |   Кол-во |     Средняя ЗП
+-------------------------------------------------------
+Аналитика                 |        3 |          57000,00
+Менеджмент                |        1 |          90000,00
+Разработка                |        4 |          60000,00
+Тестирование              |        2 |          44000,00
+```
 
 ### Вывод
-
-`LEFT JOIN` + `GROUP BY` даёт отчёт по всем отделам, включая пустые. Обработан пустой результат.
+Агрегатные отчёты из C# с LEFT JOIN и GROUP BY, обработка NULL и пустых выборок, форматирование вывода.
